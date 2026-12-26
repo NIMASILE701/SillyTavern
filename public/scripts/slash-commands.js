@@ -264,7 +264,7 @@ export function initDefaultSlashCommands() {
                     return key;
                 }
 
-                console.error('FIXME: The current API is not in the API map');
+                toastr.error(t`Error: Current API "${main_api}" is not in the API map`);
                 return '';
             }
 
