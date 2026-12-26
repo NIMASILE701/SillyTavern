@@ -5589,11 +5589,14 @@ export async function Generate(type, { automatic_trigger, force_name2, quiet_pro
             tokenizer: getFriendlyTokenizerName(main_api).tokenizerName || '',
             presetName: getPresetManager()?.getSelectedPresetName() || '',
             messagesCount: main_api !== 'openai' ? mesSend.length : oaiMessages.length,
+            swipeId: type === 'swipe' ? (chat[chat.length - 1]?.swipe_id ?? 0) : 0,
             examplesCount: main_api !== 'openai' ? (pinExmString ? mesExamplesArray.length : count_exm_add) : oaiMessageExamples.length,
         };
 
         //console.log(additionalPromptStuff);
-        const itemizedIndex = itemizedPrompts.findIndex((item) => item.mesId === additionalPromptStuff.mesId);
+        const itemizedIndex = itemizedPrompts.findIndex(
+            (item) => item.mesId === additionalPromptStuff.mesId && item.swipeId === additionalPromptStuff.swipeId,
+        );
 
         if (itemizedIndex !== -1) {
             itemizedPrompts[itemizedIndex] = additionalPromptStuff;
