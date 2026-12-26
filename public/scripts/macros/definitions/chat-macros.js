@@ -67,6 +67,14 @@ export function registerChatMacros() {
         handler: () => String(getCurrentSwipeId() ?? ''),
     });
 
+    MacroRegistry.registerMacro('currentMessageId', {
+        category: MacroCategory.CHAT,
+        description: 'Index of the current message (same message as {{currentSwipeId}}).',
+        returns: 'Index of the current message.',
+        returnType: MacroValueType.INTEGER,
+        handler: () => String(getCurrentMessageId() ?? ''),
+    });
+
     MacroRegistry.registerMacro('allChatRange', {
         category: MacroCategory.CHAT,
         description: 'Range of all message IDs in the chat (e.g. "0-10"). Empty string if the chat is empty.',
@@ -145,4 +153,9 @@ function getCurrentSwipeId() {
     }
     const swipeId = chat[mid]?.swipe_id;
     return typeof swipeId === 'number' ? swipeId + 1 : null;
+}
+
+function getCurrentMessageId() {
+    const mid = getLastMessageId({ exclude_swipe_in_propress: false });
+    return typeof mid === 'number' ? mid : null;
 }

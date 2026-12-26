@@ -1023,6 +1023,9 @@ export function setWorldInfoSettings(settings, data) {
     eventSource.on(event_types.CHAT_CHANGED, async () => {
         const hasWorldInfo = !!chat_metadata[METADATA_KEY] && world_names.includes(chat_metadata[METADATA_KEY]);
         $('.chat_lorebook_button').toggleClass('world_set', hasWorldInfo);
+        // Clear the world info cache when switching chats so lorebooks modified in
+        // other tabs/devices are reloaded from the backend instead of serving stale data.
+        worldInfoCache.clear();
         // Pre-cache the world info data for the chat for quicker first prompt generation
         await getSortedEntries();
     });
