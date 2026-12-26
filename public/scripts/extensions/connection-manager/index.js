@@ -697,7 +697,8 @@ async function generateStreamCallback(args, value) {
                 const generator = streamResponse();
                 for await (const chunk of generator) {
                     finalText = chunk.text;
-                    finalReasoning = chunk.state?.reasoning || '';
+                    const rawReasoning = chunk.state?.reasoning;
+                    finalReasoning = Array.isArray(rawReasoning) ? rawReasoning.join('') : (rawReasoning || '');
                     display.updateReasoning(finalReasoning);
                     display.updateContent(finalText);
                 }
@@ -705,7 +706,8 @@ async function generateStreamCallback(args, value) {
                 // Non-streaming fallback within the try block
                 const extracted = streamResponse;
                 finalText = extracted?.content || '';
-                finalReasoning = extracted?.reasoning || '';
+                const rawReasoning = extracted?.reasoning;
+                finalReasoning = Array.isArray(rawReasoning) ? rawReasoning.join('') : (rawReasoning || '');
                 if (finalReasoning) {
                     display.updateReasoning(finalReasoning);
                 }
@@ -731,7 +733,8 @@ async function generateStreamCallback(args, value) {
 
             const extracted = /** @type {import('../../custom-request.js').ExtractedData} */ (response);
             finalText = extracted?.content || '';
-            finalReasoning = extracted?.reasoning || '';
+            const rawReasoning = extracted?.reasoning;
+            finalReasoning = Array.isArray(rawReasoning) ? rawReasoning.join('') : (rawReasoning || '');
 
             // Show quick non-streaming display
             display.show({
