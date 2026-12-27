@@ -1568,6 +1568,16 @@ router.post('/import', async function (request, response) {
     const uploadPath = path.join(request.file.destination, request.file.filename);
     const format = request.body.file_type;
     const preservedFileName = getPreservedName(request);
+    const overwrite = request.body.overwrite === 'true' || request.body.overwrite === true;
+
+    // Server-side existence check: refuse to silently overwrite an existing character
+    // unless the client explicitly opted in with overwrite=true (after user confirmation).
+    if (preservedFileName && !overwrite) {
+        const targetPath = path.join(request.user.directories.characters, `${preservedFileName}.png`);
+        if (fs.existsSync(targetPath)) {
+            return response.status(409).send({ error: 'Character already exists', file_name: preservedFileName });
+        }
+    }
 
     const formatImportFunctions = {
         'yaml': importFromYaml,

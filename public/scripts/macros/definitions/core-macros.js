@@ -180,11 +180,22 @@ export function registerCoreMacros() {
                 const varMacro = prefix === '.' ? 'getvar' : 'getglobalvar';
                 condition = resolve(`{{${varMacro}::${varName}}}`);
             } else {
+                // Resolve plain variable names (e.g. {{if myvar}}) via local then global variable lookup
+                if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(condition)) {
+                    const localVal = resolve(`{{getvar::${condition}}}`);
+                    if (localVal !== '' && localVal !== 'false' && localVal !== 'off' && localVal !== '0') {
+                        condition = localVal;
+                    } else {
+                        const globalVal = resolve(`{{getglobalvar::${condition}}}`);
+                        condition = globalVal !== undefined ? globalVal : '';
+                    }
+                } else {
                 // Check if condition is a registered macro name (without braces)
                 // If so, resolve it first (only for macros that accept 0 required args)
                 const macroDef = MacroRegistry.getPrimaryMacro(condition);
                 if (macroDef && macroDef.minArgs === 0) {
                     condition = resolve(`{{${condition}}}`);
+                }
                 }
             }
 

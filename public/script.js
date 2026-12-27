@@ -10542,6 +10542,19 @@ async function importCharacter(file, { preserveFileName = '', importTags = false
 
     const exists = preserveFileName ? characters.find(character => character.avatar === preserveFileName) : undefined;
 
+    // Ask for confirmation before overwriting an existing character
+    if (exists) {
+        const confirm = await callGenericPopup(
+            t`A character named "${preserveFileName}" already exists. Overwrite it?`,
+            POPUP_TYPE.CONFIRM,
+            null,
+            { okButton: t`Overwrite`, cancelButton: t`Cancel` }
+        );
+        if (!confirm) {
+            return;
+        }
+    }
+
     const format = ext[1].toLowerCase();
     $('#character_import_file_type').val(format);
     const formData = new FormData();
@@ -10549,6 +10562,7 @@ async function importCharacter(file, { preserveFileName = '', importTags = false
     formData.append('file_type', format);
     formData.append('user_name', name1);
     if (preserveFileName) formData.append('preserved_name', preserveFileName);
+    if (exists) formData.append('overwrite', 'true');
 
     try {
         const result = await fetch('/api/characters/import', {

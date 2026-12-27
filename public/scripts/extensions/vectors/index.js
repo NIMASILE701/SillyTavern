@@ -1002,6 +1002,9 @@ function getVectorsRequestBody(args = {}) {
  * @returns {Promise<object>} Additional arguments
  */
 async function getAdditionalArgs(items) {
+    // Guard against empty input to avoid sending `{"input": []}` to KoboldCPP
+    if (!items || items.length === 0) return { embeddings: {}, model: undefined };
+
     const args = {};
     switch (settings.source) {
         case 'webllm':
